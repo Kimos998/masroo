@@ -1,0 +1,13 @@
+{
+  "name": "hisabna",
+  "version": "1.0.0",
+  "description": "حسابنا — تطبيق ميزانية الأصدقاء 2+: حسابات، مجموعات، مصاريف مشتركة، ديون وسلف بموافقة الطرفين، إشعارات وسجل تاريخي كامل.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "MIT"
+}
