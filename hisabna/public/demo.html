@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حسابنا — معاينة تجريبية</title>
+<meta name="description" content="معاينة تفاعلية لتطبيق حسابنا — ميزانية الأصدقاء">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f5f9; --surface: #ffffff; --surface2: #f8fafc;
+  --text: #0f172a; --muted: #64748b;
+  --primary: #0f766e; --primary-soft: #ccfbf1;
+  --danger: #dc2626; --danger-soft: #fee2e2;
+  --warn: #b45309; --warn-soft: #fef3c7;
+  --ok: #15803d; --ok-soft: #dcfce7;
+  --border: #e2e8f0; --radius: 14px;
+  --shadow: 0 1px 3px rgba(15,23,42,.08), 0 4px 16px rgba(15,23,42,.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+button { font-family: inherit; cursor: pointer; }
+input, select, textarea { font-family: inherit; width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 15px; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin: 12px 0 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; background: var(--primary); color: #fff; }
+.btn:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.secondary { background: var(--surface2); color: var(--text); border: 1.5px solid var(--border); }
+.btn.danger { background: var(--danger); }
+.btn.ok { background: var(--ok); }
+.btn.small { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; }
+.brand { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.main { max-width: 760px; margin: 0 auto; padding: 20px 14px 90px; }
+.bottomnav { display: flex; position: fixed; bottom: 0; right: 0; left: 0; z-index: 50; background: var(--surface); border-top: 1px solid var(--border); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border: none; background: none; color: var(--muted); font-weight: 700; font-size: 11px; position: relative; }
+.nav-item.active { color: var(--primary); }
+.nav-item .badge { position: absolute; top: 0; left: 22%; background: var(--danger); color: #fff; border-radius: 999px; font-size: 10px; padding: 1px 6px; }
+.page-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+.page-sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.card h3 { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 560px) { .grid3 { grid-template-columns: 1fr; } }
+.stat { border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); background: var(--surface); border: 1px solid var(--border); }
+.stat .v { font-size: 22px; font-weight: 800; margin-top: 4px; }
+.stat .t { font-size: 13px; color: var(--muted); font-weight: 700; }
+.stat.good .v { color: var(--ok); }
+.stat.bad .v { color: var(--danger); }
+.row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.row:last-child { border-bottom: none; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 15px; }
+.row .grow { flex: 1; min-width: 180px; }
+.row .name { font-weight: 700; font-size: 15px; }
+.row .sub { font-size: 12.5px; color: var(--muted); }
+.amount-pos { color: var(--ok); font-weight: 800; }
+.amount-neg { color: var(--danger); font-weight: 800; }
+.pill { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+.pill.pending { background: var(--warn-soft); color: var(--warn); }
+.pill.confirmed, .pill.active { background: var(--ok-soft); color: var(--ok); }
+.pill.settled { background: var(--primary-soft); color: var(--primary); }
+.empty { text-align: center; color: var(--muted); padding: 20px 10px; font-size: 14px; }
+.member-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.progress { height: 7px; background: var(--surface2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.progress > div { height: 100%; background: var(--primary); border-radius: 999px; }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 100; display: grid; place-items: center; padding: 16px; }
+.modal { background: var(--surface); border-radius: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 22px; }
+.modal h3 { font-size: 17px; margin-bottom: 4px; }
+.modal .actions { display: flex; gap: 10px; margin-top: 18px; }
+.modal .actions .btn { flex: 1; }
+#toasts { position: fixed; top: 14px; right: 50%; transform: translateX(50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; width: min(92vw, 420px); }
+.toast { background: #0f172a; color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; box-shadow: var(--shadow); }
+.toast.err { background: var(--danger); }
+</style></head><body>
+<div id="shell"></div>
+<div id="toasts"></div>
+<div id="modal-root"></div>
+<script>
+'use strict';
+
+// نسخة تجريبية تفاعلية ببيانات وهمية — تعمل بالكامل في المتصفح
+const ME = { id: 1, name: 'يوسف', username: 'youssef' };
+const USERS = {
+  1: ME,
+  2: { id: 2, name: 'سعاد', username: 'souad' },
+  3: { id: 3, name: 'كريم', username: 'karim' },
+};
+const nameOf = (id) => (USERS[id] || { name: '?' }).name;
+
+const demo = {
+  group: { id: 1, name: 'شركاء السكن 12', type: 'شركاء سكن', currency: 'د.م.' },
+  members: [1, 2, 3],
+  expenses: [
+    { id: 1, title: 'قفة الأسبوع', amount: 30000, payerId: 1, parts: { 1: 10000, 2: 10000, 3: 10000 }, at: 'قبل يومين' },
+    { id: 2, title: 'قنينة الغاز', amount: 9000, payerId: 3, parts: { 1: 3000, 2: 3000, 3: 3000 }, at: 'أمس' },
+  ],
+  debts: [
+    { id: 1, lender: 1, borrower: 2, amount: 50000, paid: 20000, status: 'active', note: 'سلفة ضرورة عائلية' },
+    { id: 2, lender: 3, borrower: 1, amount: 15000, paid: 0, status: 'active', note: 'بنزين الرحلة' },
+  ],
+  pendingDebts: [
+    { id: 3, lender: 2, borrower: 3, amount: 12000, note: 'سلفة للفاتورة', from: 2 },
+  ],
+  settlements: [],
+  notifications: [
+    { id: 1, title: '⏳ طلب تأكيد سلفة', body: 'سعاد سجلت سلفة 120 د.م. من كريم — بانتظار موافقتك؟ لا، هذه تخص كريم. راجع طلباتك بالأسفل.', at: 'الآن', unread: true },
+    { id: 2, title: '🛒 مشتريات مشتركة', body: 'كريم سجل «قنينة الغاز» بمبلغ 90 د.م. — نصيبك 30 د.م.', at: 'أمس', unread: true },
+    { id: 3, title: '💰 تسديد دين', body: 'سعاد سجلت تسديداً بمبلغ 200 د.م. من السلفة — بانتظار موافقتك.', at: 'أمس', unread: false },
+  ],
+  notes: [
+    { id: 1, kind: 'debt_out', title: 'دين عند الحاج مراد', person: 'الحاج مراد (خارج الشبكة)', amount: 120000, note: 'استلفت له في السوق — يعد بالرجوع نهاية الشهر' },
+    { id: 2, kind: 'note', title: 'تذكير', person: '', amount: null, note: 'قسمة فاتورة الماء نهاية الشهر' },
+  ],
+  history: [
+    { actor: 'يوسف', action: 'سجل مشتريات', detail: '«قفة الأسبوع» بمبلغ 300 د.م. — دفع يوسف', at: 'قبل يومين' },
+    { actor: 'سعاد', action: 'أكّدت سلفة', detail: '500 د.م. من يوسف إلى سعاد', at: 'قبل يومين' },
+    { actor: 'سعاد', action: 'سجلت تسديداً', detail: 'مبلغ 200 د.م. (المتبقي قبلها 500)', at: 'أمس' },
+    { actor: 'يوسف', action: 'أكّد تسديداً', detail: 'مبلغ 200 د.م. — إجمالي المسدد 200 • الدين نشط', at: 'أمس' },
+    { actor: 'كريم', action: 'سجل مشتريات', detail: '«قنينة الغاز» بمبلغ 90 د.م. — دفع كريم', at: 'أمس' },
+    { actor: 'سعاد', action: 'سجلت سلفة/دين', detail: 'من سعاد إلى كريم بمبلغ 120 — بانتظار تأكيد كريم', at: 'الآن' },
+  ],
+};
+let noteSeq = 3, notifSeq = 4, expSeq = 3, settleSeq = 1;
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (cents) => `${(cents / 100).toLocaleString('ar-MA', { maximumFractionDigits: 2 })} د.م.`;
+const COLORS = ['#0f766e', '#7c3aed', '#dc2626', '#ea580c', '#2563eb'];
+const avatar = (id, size) => `<div class="avatar" style="background:${COLORS[id % COLORS.length]}; ${size ? `width:${size}px;height:${size}px;font-size:${size / 2.4}px` : ''}">${esc(nameOf(id)[0])}</div>`;
+
+function toast(msg, isErr = false) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (isErr ? ' err' : '');
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+function notify(title, body) {
+  demo.notifications.unshift({ id: notifSeq++, title, body, at: 'الآن', unread: true });
+  renderNav();
+}
+
+// ---------- الحسابات ----------
+function balances() {
+  const net = { 1: 0, 2: 0, 3: 0 };
+  for (const e of demo.expenses) for (const [uid, amt] of Object.entries(e.parts)) net[uid] -= amt;
+  for (const e of demo.expenses) net[e.payerId] += e.amount;
+  for (const d of demo.debts) if (d.status === 'active') { const r = d.amount - d.paid; net[d.lender] += r; net[d.borrower] -= r; }
+  return net;
+}
+function debtRemaining(d) { return d.amount - d.paid; }
+
+// ---------- الواجهة ----------
+const view = () => document.getElementById('view');
+
+function renderNav() {
+  const unread = demo.notifications.filter((n) => n.unread).length;
+  const pendingCount = demo.pendingDebts.length + demo.settlements.filter((s) => s.status === 'pending' && s.by !== ME.id).length;
+  document.querySelectorAll('[data-badge]').forEach((el) => {
+    const k = el.dataset.badge;
+    const n = k === 'notif' ? unread : k === 'debts' ? pendingCount : 0;
+    el.innerHTML = n ? `<span class="badge">${n}</span>` : '';
+  });
+}
+
+const TABS = [
+  ['home', '🏠', 'الرئيسية'],
+  ['group', '👥', 'المجموعة'],
+  ['debts', '💰', 'الديون'],
+  ['notes', '🔒', 'الخاص'],
+  ['notif', '🔔', 'الإشعارات'],
+];
+
+function renderShell(active) {
+  document.getElementById('shell').innerHTML = `
+    <header class="topbar"><div class="brand">💰 حسابنا <span class="pill" style="background:var(--warn-soft); color:var(--warn)">معاينة تجريبية</span></div>
+    <div style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700">${avatar(1, 30)} يوسف</div></header>
+    <main class="main" id="view"></main>
+    <nav class="bottomnav">${TABS.map(([k, i, l]) => `<button class="nav-item ${k === active ? 'active' : ''}" data-tab="${k}">${i}<span>${l}</span><span data-badge="${k === 'notif' ? 'notif' : k === 'debts' ? 'debts' : 'x'}"></span></button>`).join('')}</nav>`;
+  document.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { render(b.dataset.tab); });
+  renderNav();
+}
+
+function render(tab) {
+  renderShell(tab);
+  if (tab === 'home') renderHome();
+  else if (tab === 'group') renderGroup();
+  else if (tab === 'debts') renderDebts();
+  else if (tab === 'notes') renderNotes();
+  else if (tab === 'notif') renderNotif();
+}
+
+function renderHome() {
+  const net = balances();
+  const owed = Object.entries(net).filter(([id]) => +id !== ME.id).reduce((a, [, v]) => a + Math.max(0, v), 0);
+  const owe = Object.entries(net).filter(([id]) => +id !== ME.id).reduce((a, [, v]) => a + Math.max(0, -v), 0);
+  view().innerHTML = `
+  <div class="page-title">أهلاً يوسف 👋</div><div class="page-sub">هذه صورة أموالك في الشبكة (بيانات تجريبية)</div>
+  <div class="grid3">
+    <div class="stat good"><div class="t">لِي عند الآخرين</div><div class="v">${fmt(owed)}</div></div>
+    <div class="stat bad"><div class="t">عليّ للآخرين</div><div class="v">${fmt(owe)}</div></div>
+    <div class="stat"><div class="t">بانتظار موافقتك</div><div class="v">${demo.pendingDebts.length + demo.settlements.filter((s) => s.status === 'pending' && s.by !== ME.id).length}</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>⚖️ الأرصدة في المجموعة</h3>
+    ${Object.entries(net).filter(([, v]) => v !== 0).map(([id, v]) => `
+      <div class="row">${avatar(+id)}<div class="grow"><div class="name">${esc(nameOf(+id))}</div></div>
+      <div class="${v > 0 ? 'amount-pos' : 'amount-neg'}">${v > 0 ? 'له ' : 'عليه '}${fmt(Math.abs(v))}</div></div>`).join('') || '<div class="empty">كل شيء متوازن ✅</div>'}
+  </div>
+  <div class="card"><h3>📜 آخر السجل (غير قابل للتعديل)</h3>
+    ${demo.history.slice(0, 3).map((h) => `<div class="row"><div class="grow"><div class="name" style="font-size:14px">${esc(h.actor)} — ${esc(h.action)}</div><div class="sub">${esc(h.detail)}</div><div class="sub">${esc(h.at)}</div></div></div>`).join('')}
+  </div>`;
+}
+
+function renderGroup() {
+  view().innerHTML = `
+  <button class="btn small" id="btn-expense">+ تسجيل مشتريات</button>
+  <div class="card" style="margin-top:12px"><h3>${esc(demo.group.name)} <span class="pill confirmed">${esc(demo.group.type)}</span></h3>
+    <div class="member-chips">${demo.members.map((m) => `<span class="chip">${avatar(m, 24)} ${esc(nameOf(m))}${m === ME.id ? ' (أنا) 👑' : ''}</span>`).join('')}</div>
+  </div>
+  <div class="card"><h3>🛒 المشتريات المشتركة</h3>
+    ${demo.expenses.map((e) => `
+    <div class="row">${avatar(e.payerId)}<div class="grow">
+      <div class="name">${esc(e.title)} — ${fmt(e.amount)}</div>
+      <div class="sub">دفع ${esc(nameOf(e.payerId))} • ${Object.keys(e.parts).length} مشاركين • ${esc(e.at)}</div>
+      <div class="sub">نصيبك: ${fmt(e.parts[ME.id])}</div></div></div>`).join('')}
+  </div>
+  <div class="card"><h3>💡 أسرع طريقة للتسوية</h3>
+    ${(() => { const net = balances(); const neg = Object.entries(net).filter(([, v]) => v < 0).map(([i, v]) => ({ i: +i, v: -v })); const pos = Object.entries(net).filter(([, v]) => v > 0).map(([i, v]) => ({ i: +i, v })); const out = []; let a = 0, b = 0;
+      while (a < neg.length && b < pos.length) { const p = Math.min(neg[a].v, pos[b].v); out.push(`<div class="row"><div class="grow"><div class="name">${esc(nameOf(neg[a].i))} يدفع لـ ${esc(nameOf(pos[b].i))}</div></div><div class="amount-neg">${fmt(p)}</div></div>`); neg[a].v -= p; pos[b].v -= p; if (!neg[a].v) a++; if (!pos[b].v) b++; }
+      return out.join('') || '<div class="empty">لا حاجة لتسوية</div>'; })()}
+  </div>`;
+  document.getElementById('btn-expense').onclick = expenseModal;
+}
+
+function expenseModal() {
+  modal('مشتريات مشتركة (تجريبي)', `
+    <label>الوصف</label><input id="e-title" placeholder="مثال: عشاء جماعي">
+    <label>المبلغ الإجمالي</label><input id="e-amount" type="number" step="0.01" min="1">
+    <label>من دفع؟</label><select id="e-payer">${demo.members.map((m) => `<option value="${m}" ${m === ME.id ? 'selected' : ''}>${esc(nameOf(m))}</option>`).join('')}</select>
+    <div class="sub" style="color:var(--muted); font-size:12px; margin-top:8px">التقسيم تلقائي متساوٍ بين الأعضاء الثلاثة</div>`,
+    (m, close) => {
+      addSubmit(m, 'تسجيل', '', () => {
+        const amount = Math.round(Number(m.querySelector('#e-amount').value) * 100);
+        if (!amount || amount <= 0) throw new Error('أدخل مبلغاً صحيحاً');
+        const share = Math.floor(amount / 3);
+        const parts = { 1: share, 2: share, 3: amount - 2 * share };
+        demo.expenses.unshift({ id: expSeq++, title: m.querySelector('#e-title').value || 'مشتريات', amount, payerId: Number(m.querySelector('#e-payer').value), parts, at: 'الآن' });
+        demo.history.unshift({ actor: 'يوسف', action: 'سجل مشتريات', detail: `بمبلغ ${fmt(amount)}`, at: 'الآن' });
+        notify('🛒 مشتريات مشتركة', `سجلت «${m.querySelector('#e-title').value}» — وصل إشعار لسعاد وكريم (محاكاة)`);
+        close(); toast('تم التسجيل وتزامن مع الأعضاء'); render('group');
+      });
+    });
+}
+
+function renderDebts() {
+  const pendingForMe = demo.settlements.filter((s) => s.status === 'pending' && s.by !== ME.id);
+  view().innerHTML = `
+  ${demo.pendingDebts.length ? `<div class="card"><h3>⏳ سلفات بانتظار موافقتي</h3>
+    ${demo.pendingDebts.map((d) => `
+    <div class="row"><div class="grow"><div class="name">${esc(nameOf(d.lender))} أقرض ${esc(nameOf(d.borrower))} — ${fmt(d.amount)}</div><div class="sub">${esc(d.note)}</div></div>
+    <button class="btn ok small" data-acc="${d.id}">موافقة</button><button class="btn danger small" data-rej="${d.id}">رفض</button></div>`).join('')}
+  </div>` : ''}
+  ${pendingForMe.length ? `<div class="card"><h3>⏳ تسديدات بانتظار موافقتي</h3>
+    ${pendingForMe.map((s) => `
+    <div class="row"><div class="grow"><div class="name">${esc(nameOf(s.by))} سجل تسديداً — ${fmt(s.amount)}</div></div>
+    <button class="btn ok small" data-sacc="${s.id}">موافقة</button><button class="btn danger small" data-srej="${s.id}">رفض</button></div>`).join('')}
+  </div>` : ''}
+  <div class="card"><h3>💸 السلف والديون</h3>
+    ${demo.debts.map((d) => {
+      const r = debtRemaining(d); const pct = Math.round((d.paid / d.amount) * 100);
+      return `<div class="row" style="align-items:flex-start">
+      <div class="grow"><div class="name">${esc(nameOf(d.lender))} أقرض ${esc(nameOf(d.borrower))} — ${fmt(d.amount)}</div>
+      <div class="sub">${esc(d.note)}</div>
+      <div class="sub">المسدد: ${fmt(d.paid)} (${pct}%) — المتبقي: <b>${fmt(r)}</b></div><div class="progress"><div style="width:${pct}%"></div></div></div>
+      ${r > 0 ? `<button class="btn small" data-settle="${d.id}">تسديد</button>` : '<span class="pill settled">مُسدد</span>'}</div>`;
+    }).join('')}
+  </div>`;
+  document.querySelectorAll('[data-acc]').forEach((b) => b.onclick = () => {
+    const d = demo.pendingDebts.find((x) => x.id === +b.dataset.acc);
+    demo.debts.unshift({ id: d.id, lender: d.lender, borrower: d.borrower, amount: d.amount, paid: 0, status: 'active', note: d.note });
+    demo.pendingDebts = demo.pendingDebts.filter((x) => x.id !== d.id);
+    demo.history.unshift({ actor: 'يوسف', action: 'أكّد سلفة', detail: `${fmt(d.amount)}`, at: 'الآن' });
+    toast('تم تأكيد السلفة'); renderDebts(); renderNav();
+  });
+  document.querySelectorAll('[data-rej]').forEach((b) => b.onclick = () => {
+    demo.pendingDebts = demo.pendingDebts.filter((x) => x.id !== +b.dataset.rej);
+    toast('تم الرفض'); renderDebts(); renderNav();
+  });
+  document.querySelectorAll('[data-sacc]').forEach((b) => b.onclick = () => {
+    const s = demo.settlements.find((x) => x.id === +b.dataset.sacc);
+    const d = demo.debts.find((x) => x.id === s.debtId);
+    d.paid += s.amount; if (d.paid >= d.amount) d.status = 'settled';
+    s.status = 'confirmed';
+    demo.history.unshift({ actor: 'يوسف', action: 'أكّد تسديداً', detail: `مبلغ ${fmt(s.amount)} — إجمالي المسدد ${fmt(d.paid)}`, at: 'الآن' });
+    toast('تم تأكيد التسديد'); renderDebts(); renderNav();
+  });
+  document.querySelectorAll('[data-srej]').forEach((b) => b.onclick = () => {
+    demo.settlements.find((x) => x.id === +b.dataset.srej).status = 'rejected';
+    toast('تم رفض التسديد'); renderDebts(); renderNav();
+  });
+  document.querySelectorAll('[data-settle]').forEach((b) => b.onclick = () => {
+    const d = demo.debts.find((x) => x.id === +b.dataset.settle);
+    const r = debtRemaining(d);
+    modal('تسديد دين (تجريبي)', `
+      <label>المبلغ المُسدد (المتبقي ${(r / 100).toLocaleString('ar-MA')})</label>
+      <input id="s-amount" type="number" step="0.01" min="0.01" value="${r / 100}">
+      <div class="sub" style="color:var(--muted); font-size:12px; margin-top:8px">سيصل الطرف الآخر إشعار لموافقة أو رفض التسديد</div>`,
+      (m, close) => {
+        addSubmit(m, 'إرسال للتأكيد', '', () => {
+          const amount = Math.round(Number(m.querySelector('#s-amount').value) * 100);
+          if (!amount || amount > r) throw new Error('مبلغ غير صالح أو أكبر من المتبقي');
+          const s = { id: settleSeq++, debtId: d.id, by: ME.id, amount, status: 'pending' };
+          demo.settlements.unshift(s);
+          demo.history.unshift({ actor: 'يوسف', action: 'سجل تسديداً', detail: `مبلغ ${fmt(amount)}`, at: 'الآن' });
+          close(); toast('أُرسل التسديد — بانتظار موافقة الطرف الآخر'); renderDebts(); renderNav();
+          setTimeout(() => {
+            if (s.status !== 'pending') return;
+            d.paid += amount; if (d.paid >= d.amount) d.status = 'settled';
+            s.status = 'confirmed';
+            demo.history.unshift({ actor: nameOf(d.lender === ME.id ? d.borrower : d.lender), action: 'أكّد تسديداً', detail: `مبلغ ${fmt(amount)}`, at: 'الآن' });
+            notify('✅ تم تأكيد تسديدك', `${nameOf(d.lender === ME.id ? d.borrower : d.lender)} وافق على تسديد ${fmt(amount)} (محاكاة)`);
+            toast(`${nameOf(d.lender === ME.id ? d.borrower : d.lender)} وافق على التسديد ✅`);
+            if (document.querySelector('[data-tab].active') && document.querySelector('[data-tab].active').dataset.tab === 'debts') renderDebts();
+            renderNav();
+          }, 3000);
+        });
+      });
+  });
+}
+
+function renderNotes() {
+  view().innerHTML = `
+  <div class="card"><h3>➕ إضافة (سرية — لك وحدك)</h3>
+    <label>النوع</label><select id="n-kind"><option value="note">ملاحظة شخصية</option><option value="debt_out">دين استلفتُه من شخص خارج الشبكة</option><option value="debt_in">دين أعطيتُه لشخص خارج الشبكة</option></select>
+    <label>العنوان</label><input id="n-title">
+    <label>اسم الشخص (اختياري)</label><input id="n-person">
+    <label>المبلغ (اختياري)</label><input id="n-amount" type="number" step="0.01">
+    <label>تفاصيل</label><textarea id="n-note" rows="2"></textarea>
+    <button class="btn" id="n-save" style="margin-top:12px">حفظ</button>
+  </div>
+  ${demo.notes.map((n) => `
+  <div class="card"><div class="header-row" style="margin-bottom:4px"><h3 style="margin:0">${n.kind === 'debt_out' ? '📕' : n.kind === 'debt_in' ? '📗' : '📝'} ${esc(n.title)}</h3><button class="btn danger small" data-del="${n.id}">حذف</button></div>
+  <div class="sub" style="color:var(--muted)">${n.person ? esc(n.person) + ' • ' : ''}${n.amount ? fmt(n.amount) + ' • ' : ''}سرّي تماماً</div>
+  ${n.note ? `<div style="margin-top:8px; font-size:14px">${esc(n.note)}</div>` : ''}</div>`).join('')}`;
+  document.getElementById('n-save').onclick = () => {
+    const title = document.getElementById('n-title').value.trim();
+    if (!title) return toast('العنوان مطلوب', true);
+    demo.notes.unshift({ id: noteSeq++, kind: document.getElementById('n-kind').value, title, person: document.getElementById('n-person').value, amount: document.getElementById('n-amount').value ? Math.round(Number(document.getElementById('n-amount').value) * 100) : null, note: document.getElementById('n-note').value });
+    toast('حُفظت في مساحتك الخاصة'); renderNotes();
+  };
+  document.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { demo.notes = demo.notes.filter((n) => n.id !== +b.dataset.del); renderNotes(); });
+}
+
+function renderNotif() {
+  view().innerHTML = `<div class="card">
+    ${demo.notifications.map((n) => `
+    <div class="row" style="${n.unread ? '' : 'opacity:.55'}"><div class="grow">
+      <div class="name">${esc(n.title)}</div><div class="sub">${esc(n.body)}</div><div class="sub" style="font-size:11.5px">${esc(n.at)}</div>
+    </div></div>`).join('')}
+  </div>`;
+  demo.notifications.forEach((n) => (n.unread = false));
+  renderNav();
+}
+
+// ---------- modal ----------
+function modal(title, bodyHtml, onMount) {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="modal-overlay"><div class="modal"><h3>${esc(title)}</h3>${bodyHtml}
+    <div class="actions"><button class="btn secondary" id="modal-cancel">إلغاء</button></div></div></div>`;
+  const close = () => { root.innerHTML = ''; };
+  root.querySelector('.modal-overlay').addEventListener('click', (e) => { if (e.target.classList.contains('modal-overlay')) close(); });
+  root.querySelector('#modal-cancel').onclick = close;
+  if (onMount) onMount(root.querySelector('.modal'), close);
+}
+function addSubmit(m, label, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + (cls || '');
+  b.textContent = label;
+  m.querySelector('.actions').prepend(b);
+  b.onclick = async () => {
+    b.disabled = true;
+    try { await fn(); } catch (e) { toast(e.message, true); b.disabled = false; }
+  };
+}
+
+render('home');
+</script></body></html>
