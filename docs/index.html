@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حسابنا — نسخة المعاينة (إنشاء حسابات حقيقية)</title>
+<meta name="description" content="نسخة معاينة كاملة لتطبيق حسابنا: أنشئ حسابات، شبكة أصدقاء، مجموعات، مصاريف مشتركة، سلف وتسديد بموافقة الطرفين — تعمل في متصفحك مع حفظ دائم.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="toasts"></div>
+<div id="modal-root"></div>
+<button id="help-btn" style="position:fixed; top:14px; left:14px; z-index:150; width:38px; height:38px; border-radius:50%; border:none; background:#0f766e; color:#fff; font-weight:800; font-size:17px; box-shadow:0 4px 14px rgba(15,118,110,.4)">؟</button>
+<script src="local-api.js"></script>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+<script>
+document.getElementById('help-btn').onclick = () => {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="modal-overlay"><div class="modal">
+    <h3>كيف تجرب المعاينة بحسابين؟</h3>
+    <div style="font-size:14px; line-height:2">
+      1️⃣ أنشئ الحساب الأول (مثلاً: <b dir="ltr">youssef</b>) ثم سجل الخروج.<br>
+      2️⃣ أنشئ حساباً ثانياً (مثلاً: <b dir="ltr">souad</b>) وأرسل له طلب صداقة باسمه من «الأصدقاء».<br>
+      3️⃣ سجل الخروج وادخل بحساب <b dir="ltr">youssef</b> وقبل الطلب.<br>
+      4️⃣ أنشئ مجموعة، سجل مشتريات، وأرسل سلفة — ثم بدّل الحسابات لترى الإشعارات والموافقات من الجهة الأخرى.<br><br>
+      <span style="color:var(--warn)">⚠️ البيانات تُحفظ في هذا المتصفح فقط (لا خادم في المعاينة). للمزامنة الحقيقية بين أجهزة مختلفة شغّل الخادم: <code dir="ltr">cd hisabna &amp;&amp; npm start</code></span><br>
+      <a href="demo.html">🧪 أو جرّب العرض التوضيحي السريع ببيانات جاهزة</a>
+    </div>
+    <div class="actions"><button class="btn" id="help-close">فهمت</button></div>
+  </div></div>`;
+  root.querySelector('.modal-overlay').addEventListener('click', (e) => { if (e.target.classList.contains('modal-overlay')) root.innerHTML = ''; });
+  root.querySelector('#help-close').onclick = () => { root.innerHTML = ''; };
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#0f766e"/>
+  <circle cx="46" cy="52" r="14" fill="#ccfbf1"/>
+  <circle cx="84" cy="52" r="14" fill="#5eead4"/>
+  <path d="M28 92c0-12 8-20 18-20s18 8 18 20z" fill="#ccfbf1"/>
+  <path d="M64 92c0-12 8-20 18-20s18 8 18 20z" fill="#5eead4"/>
+  <text x="64" y="116" font-size="16" text-anchor="middle" fill="#f0fdfa" font-family="sans-serif" font-weight="bold">حسابنا</text>
+</svg>
